@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:grid_maker/Models/text_model.dart';
 import 'package:grid_maker/widgets/custom_widgets/editor_text_panel.dart';
 import 'package:grid_maker/widgets/custom_widgets/textfield.dart';
+import 'package:grid_maker/widgets/irregular_grid_image.dart';
 import 'package:grid_maker/widgets/regular_grid_image.dart';
 import 'package:grid_maker/widgets/regular_grid_painter.dart';
 import 'package:grid_maker/widgets/shape_grid_painter.dart';
@@ -35,6 +36,10 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
   final GlobalKey _previewKey = GlobalKey();
   final ImagePicker _picker = ImagePicker();
 
+  File? topImage;
+  File? centerImage;
+  File? bottomImage;
+
   File? shapeImage;
   EditorTab selectedTab = EditorTab.none;
   EditorRatio selectedRatio = EditorRatio.square;
@@ -60,6 +65,17 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
 
   // ================= IMAGE PICKERS =================
 
+  Future<void> pickPartImage(String part) async {
+    final picked = await _picker.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+
+    setState(() {
+      if (part == "top") topImage = File(picked.path);
+      if (part == "center") centerImage = File(picked.path);
+      if (part == "bottom") bottomImage = File(picked.path);
+    });
+  }
+
   Future<void> pickShapeImage() async {
     final picked = await _picker.pickImage(source: ImageSource.gallery);
     if (picked != null && mounted) {
@@ -80,7 +96,8 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
 
   Future<void> _saveToGallery() async {
     if (selectedGrid.kind == GridKind.regular) {
-      final total = selectedGrid.rows! * selectedGrid.columns!;
+      final total = selectedGrid.slots;
+
       if (regularImageCount < total) {
         showSnack("Please add all images first 📷");
         return;
@@ -180,10 +197,7 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.download_rounded),
-            onPressed: _saveToGallery,
-          ),
+          IconButton(icon: const Icon(Icons.check), onPressed: _saveToGallery),
         ],
       ),
       body: Column(
@@ -204,36 +218,21 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
                         children: [
                           Container(color: Colors.white),
 
-                          if (selectedGrid.kind == GridKind.shape)
-                            GestureDetector(
-                              onTap: pickShapeImage,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  // 🟦 OUTER SQUARE BORDER
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: borderColor,
-                                        width: borderWidth,
-                                      ),
-                                    ),
-                                  ),
-
-                                  // 🖼 SHAPE IMAGE (CIRCLE / DIAMOND / HEX / HEART / STAR)
-                                  buildShapeImage(
-                                    shape: selectedGrid.shape!,
-                                    borderWidth: borderWidth,
-                                    shapeImage: shapeImage,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                          if (selectedGrid.kind == GridKind.regular)
+                          if (selectedGrid.kind == GridKind.regular &&
+                              selectedGrid.layout == null)
                             RegularGridImage(
                               rows: selectedGrid.rows!,
                               columns: selectedGrid.columns!,
+                              showControls: _showGridControls,
+                              onImageCountChanged: (count) {
+                                setState(() => regularImageCount = count);
+                              },
+                            ),
+
+                          if (selectedGrid.kind == GridKind.regular &&
+                              selectedGrid.layout != null)
+                            IrregularGridImage(
+                              rects: selectedGrid.layout!.rects,
                               showControls: _showGridControls,
                               onImageCountChanged: (count) {
                                 setState(() => regularImageCount = count);
@@ -244,12 +243,19 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
                             child: CustomPaint(
                               painter: selectedGrid.kind == GridKind.regular
                                   ? RegularGridPainter(
-                                      selectedGrid.rows!,
-                                      selectedGrid.columns!,
-                                      borderColor,
-                                      borderWidth,
+                                      rows: selectedGrid.layout == null
+                                          ? selectedGrid.rows
+                                          : null,
+                                      columns: selectedGrid.layout == null
+                                          ? selectedGrid.columns
+                                          : null,
+                                      rects: selectedGrid.layout?.rects,
+                                      color: borderColor,
+                                      strokeWidth: borderWidth,
                                     )
                                   : ShapeGridPainter(
+                                      selectedGrid.rows!,
+                                      selectedGrid.columns!,
                                       selectedGrid.shape!,
                                       color: borderColor,
                                       strokeWidth: borderWidth,
@@ -257,6 +263,43 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
                                     ),
                             ),
                           ),
+
+                          if (selectedGrid.kind == GridKind.shape)
+                            RegularGridImage(
+                              rows: selectedGrid.rows!,
+                              columns: selectedGrid.columns!,
+                              showControls: _showGridControls,
+                              onImageCountChanged: (count) {
+                                setState(() => regularImageCount = count);
+                              },
+                            ),
+
+                          if (selectedGrid.kind == GridKind.shape)
+                            GestureDetector(
+                              onTap: pickShapeImage,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  // 🖼 SHAPE IMAGE (CIRCLE / DIAMOND / HEX / HEART / STAR)
+                                  buildShapeImage(
+                                    shape: selectedGrid.shape!,
+                                    borderWidth: borderWidth,
+                                    shapeImage: shapeImage,
+                                  ),
+                                  IgnorePointer(
+                                    child: CustomPaint(
+                                      painter: ShapeBorderPainter(
+                                        shape: selectedGrid.shape!,
+                                        color: borderColor,
+                                        strokeWidth: borderWidth,
+                                        padding: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
                           ...textItems.map((item) {
                             return Positioned(
                               left: item.position.dx,
@@ -406,40 +449,21 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
           final double imageHeight =
               size.height - (borderWidth * 2) - (shapePadding * 2);
 
-          final Widget imageContent = shapeImage != null
-              ? Image.file(shapeImage, fit: BoxFit.contain)
-              : Container(
-                  color: Colors.grey.shade100,
-                  child: const Center(
-                    child: Icon(
-                      Icons.add_photo_alternate_rounded,
-                      size: 36,
-                      color: Colors.blue,
+          final Widget imageContent = GestureDetector(
+            onTap: pickShapeImage, // ✅ gallery pick here
+            child: shapeImage != null
+                ? Image.file(shapeImage, fit: BoxFit.contain)
+                : Container(
+                    color: Colors.grey.shade50,
+                    child: const Center(
+                      child: Icon(
+                        Icons.add_photo_alternate_rounded,
+                        size: 36,
+                        color: Colors.blue,
+                      ),
                     ),
                   ),
-                );
-
-          // ⭕ CIRCLE
-          if (shape == "circle") {
-            final dim = min(imageWidth, imageHeight);
-            return SizedBox(
-              width: dim,
-              height: dim,
-              child: ClipOval(
-                child: InteractiveViewer(
-                  transformationController: _shapeController,
-                  minScale: 0.5,
-                  maxScale: 5,
-                  panEnabled: true,
-                  scaleEnabled: true,
-                  child: Transform.rotate(
-                    angle: shapeRotation,
-                    child: imageContent,
-                  ),
-                ),
-              ),
-            );
-          }
+          );
 
           // 🔷 OTHER SHAPES
           return SizedBox(
