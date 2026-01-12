@@ -39,8 +39,8 @@ class EditorBorderPanel extends StatelessWidget {
             ),
             child: Slider(
               min: 0,
-              max: 10,
-              divisions: 10,
+              max: 30,
+              divisions: 30,
               value: borderWidth,
               label: borderWidth.toInt().toString(),
               onChanged: onChanged,

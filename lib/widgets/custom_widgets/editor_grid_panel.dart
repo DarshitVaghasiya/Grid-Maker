@@ -54,7 +54,7 @@ class EditorGridPanel extends StatelessWidget {
                         columns: item.layout == null ? item.columns : null,
                         rects: item.layout?.rects,
                         color: Colors.blue,
-                        strokeWidth: selected ? 5 : 3,
+                        strokeWidth: selected ? 3.5 : 2,
                       )
                     : ShapePreviewPainter(
                         rows: item.rows!,
@@ -62,7 +62,6 @@ class EditorGridPanel extends StatelessWidget {
                         shape: item.shape!,
                         color: Colors.blue,
                         strokeWidth: selected ? 3.5 : 2,
-                        padding: 4,
                       ),
               ),
             ),

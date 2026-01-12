@@ -25,24 +25,31 @@ final Map<String, double> shapeScale = {
   'diamond': 0.75,
   'diamond2': 0.6,
   'diamond3': 0.6,
-  'diamond4': 0.75,
+  'diamond4': 0.6,
 
   // hex
   'hex': 0.75,
   'hex2': 0.6,
   'hex3': 0.6,
-  'hex4': 0.75,
+  'hex4': 0.6,
 
   // star
   'star': 0.75,
-  'star2': 0.75,
-  'star3': 0.75,
+  'star2': 0.6,
+  'star3': 0.6,
+  'star4': 0.6,
 
   // heart
-  'heart': 1,
-  'heart2': 1,
-  'heart3': 1,
-  'heart4': 1,
+  'heart': 0.90,
+  'heart2': 0.8,
+  'heart3': 0.8,
+  'heart4': 0.8,
+
+  // polygon
+  'polygon': 0.75,
+  'polygon2': 0.6,
+  'polygon3': 0.6,
+  'polygon4': 0.6,
 };
 
 Path buildShapePath(String shape, Size size, double padding) {
@@ -104,14 +111,47 @@ Path buildShapePath(String shape, Size size, double padding) {
   }
   /// ❤️ HEART
   else if (shape.startsWith('heart')) {
-    final top = oy + h * .35;
-    final bottom = oy + h * .8;
+    final sw = w * scale;
+    final sh = h * scale;
+
+    // Center offsets
+    final dx = (w - sw) / 2;
+    final dy = (h - sh) / 2;
+
+    final ox2 = ox + dx;
+    final oy2 = oy + dy;
+
+    final cx2 = ox2 + sw / 2;
+
+    final top = oy2 + sh * .35;
+    final bottom = oy2 + sh * .80;
 
     path
-      ..moveTo(cx, bottom)
-      ..cubicTo(ox - w * .2, oy + h * .4, ox + w * .2, oy, cx, top)
-      ..cubicTo(ox + w * .8, oy, ox + w * 1.2, oy + h * .4, cx, bottom)
+      ..moveTo(cx2, bottom)
+      ..cubicTo(ox2 - sw * .20, oy2 + sh * .40, ox2 + sw * .20, oy2, cx2, top)
+      ..cubicTo(
+        ox2 + sw * .80,
+        oy2,
+        ox2 + sw * 1.20,
+        oy2 + sh * .40,
+        cx2,
+        bottom,
+      )
       ..close();
+  } else if (shape.startsWith('polygon')) {
+    final outer = min(w, h) / 2 * scale;
+    final inner = outer * 0.8;
+    const points = 10;
+    final step = pi / points;
+
+    for (int i = 0; i < points * 2; i++) {
+      final r = i.isEven ? outer : inner;
+      final a = -pi / 2 + step * i;
+      final x = cx + cos(a) * r;
+      final y = cy + sin(a) * r;
+      i == 0 ? path.moveTo(x, y) : path.lineTo(x, y);
+    }
+    path.close();
   }
 
   return path;

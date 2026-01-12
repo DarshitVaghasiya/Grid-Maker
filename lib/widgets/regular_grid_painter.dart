@@ -24,10 +24,7 @@ class RegularGridPainter extends CustomPainter {
       ..strokeWidth = strokeWidth;
 
     // 🔲 OUTER BORDER
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, size.height),
-      paint,
-    );
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), paint);
 
     // ===============================
     // 🔹 IRREGULAR GRID (RECTS)

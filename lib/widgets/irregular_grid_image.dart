@@ -56,60 +56,82 @@ class _IrregularGridImageState extends State<IrregularGridImage> {
     return ClipRect(
       child: image == null
           ? const Center(
-              child: Icon(
-                Icons.add_photo_alternate_rounded,
-                size: 36,
-                color: Colors.blue,
-              ),
-            )
-          : Stack(
-              children: [
-                /// 🖼 IMAGE (same as RegularGridImage)
-                Positioned.fill(
-                  child: InteractiveViewer(
-                    transformationController: controllers[index],
-                    minScale: 0.5,
-                    maxScale: 5,
+        child: Icon(
+          Icons.add_photo_alternate_rounded,
+          size: 36,
+          color: Colors.blue,
+        ),
+      )
+          : LayoutBuilder(
+        builder: (context, constraints) {
+          final boxW = constraints.maxWidth;
+          final boxH = constraints.maxHeight;
+
+          // ⭐ Large canvas 3x bigger
+          final bigW = boxW * 3;
+          final bigH = boxH * 3;
+
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: InteractiveViewer(
+                  transformationController: controllers[index],
+                  minScale: 1.0,   // ⭐ box fill required
+                  maxScale: 5.0,
+                  boundaryMargin: const EdgeInsets.all(double.infinity),
+                  clipBehavior: Clip.none,
+
+                  child: Center(
                     child: Transform.rotate(
                       angle: rotationAngles[index] ?? 0,
-                      child: Image.file(
-                        image,
-                        fit: BoxFit.contain, // 🔥 SAME
+
+                      child: SizedBox(
+                        width: bigW,
+                        height: bigH,
+
+                        child: FittedBox(
+                          fit: BoxFit.cover, // ⭐ box fill + full image
+                          child: Image.file(image),
+                        ),
                       ),
                     ),
                   ),
                 ),
+              ),
 
-                /// 🔁 ROTATE BUTTON
-                if (widget.showControls)
-                  Positioned(
-                    bottom: 6,
-                    right: 6,
-                    child: InkWell(
-                      onTap: () {
-                        setState(() {
-                          rotationAngles[index] =
-                              (rotationAngles[index] ?? 0) + pi / 2;
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.5),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.rotate_right,
-                          size: 18,
-                          color: Colors.white,
-                        ),
+              // 🔁 Rotate Button
+              if (widget.showControls)
+                Positioned(
+                  bottom: 6,
+                  right: 6,
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        rotationAngles[index] =
+                            (rotationAngles[index] ?? 0) + pi / 2;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.rotate_right,
+                        size: 18,
+                        color: Colors.white,
                       ),
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
+
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +149,7 @@ class _IrregularGridImageState extends State<IrregularGridImage> {
                 height: widget.rects[i].h * size.height,
                 child: InkWell(
                   onTap: images[i] == null ? () => pickImage(i) : null,
+                  onDoubleTap: () => pickImage(i),
                   child: Container(child: _buildCell(i)),
                 ),
               ),

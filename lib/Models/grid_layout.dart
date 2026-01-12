@@ -4,10 +4,7 @@ class GridLayout {
   final String id;
   final List<SlotRect> rects;
 
-  const GridLayout({
-    required this.id,
-    required this.rects,
-  });
+  const GridLayout({required this.id, required this.rects});
 
   int get slots => rects.length;
 }

@@ -127,7 +127,10 @@ class AppColorPicker {
                                 side: const BorderSide(color: Colors.black),
                               ),
                               onPressed: () => Navigator.pop(context),
-                              child: const Text("Cancel",style: TextStyle(color: Colors.black),),
+                              child: const Text(
+                                "Cancel",
+                                style: TextStyle(color: Colors.black),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
@@ -201,12 +204,12 @@ class EditorColorPanel extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         itemCount: colors.length + 2,
-        separatorBuilder: (_, __) => const SizedBox(width: 14),
+        separatorBuilder: (_, _) => const SizedBox(width: 14),
         itemBuilder: (_, index) {
           /// 🎨 COLOR WHEEL
           if (index == 0) {
             return _iconItem(
-              icon: const ColorWheelIcon(size: 34,),
+              icon: const ColorWheelIcon(size: 40),
               onTap: () {
                 AppColorPicker.open(
                   context: context,
@@ -225,7 +228,7 @@ class EditorColorPanel extends StatelessWidget {
           /// 🚫 NO COLOR
           if (index == 1) {
             return _iconItem(
-              icon: const Icon(Icons.block, size: 38),
+              icon: const Icon(Icons.block, size: 45),
               onTap: () => onColorSelected(null),
               selected: selectedColor == null,
             );
@@ -273,12 +276,12 @@ class EditorColorPanel extends StatelessWidget {
     return GestureDetector(
       onTap: () => onColorSelected(color),
       child: SizedBox(
-        width: 40,
+        width: 45,
         child: Center(
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            width: 34,
-            height: 34,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,

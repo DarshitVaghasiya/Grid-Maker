@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 enum EditorRatio {
-  custom,
   square,
   fiveFour,
   threeFour,
@@ -27,8 +26,6 @@ double aspectRatioValue(EditorRatio ratio) {
       return 9 / 16;
     case EditorRatio.twoThree:
       return 2 / 3;
-    case EditorRatio.custom:
-      return 1;
   }
 }
 
@@ -62,7 +59,6 @@ class EditorRatioPanel extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
         children: [
-          _customItem(),
           _ratioItem(EditorRatio.square, "1:1"),
           _ratioItem(EditorRatio.fiveFour, "5:4"),
           _ratioItem(EditorRatio.threeFour, "3:4"),
@@ -72,23 +68,6 @@ class EditorRatioPanel extends StatelessWidget {
           _ratioItem(EditorRatio.twoThree, "2:3"),
         ],
       ),
-    );
-  }
-
-  // ================= CUSTOM =================
-
-  Widget _customItem() {
-    final isSelected = selectedRatio == EditorRatio.custom;
-
-    return _itemWrapper(
-      isSelected: isSelected,
-      onTap: () => onRatioSelected(EditorRatio.custom),
-      child: Icon(
-        Icons.crop_free_rounded,
-        size: 22,
-        color: isSelected ? Colors.blue : Colors.black87,
-      ),
-      label: "Free",
     );
   }
 

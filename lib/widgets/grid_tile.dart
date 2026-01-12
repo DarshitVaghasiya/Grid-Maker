@@ -89,7 +89,9 @@ class ShapePreviewPainter extends CustomPainter {
     // 🔥 Outer border slightly thicker
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = strokeWidth +2  // 👈 extra width here
+      ..strokeWidth =
+          strokeWidth +
+          2 // 👈 extra width here
       ..color = color
       ..strokeCap = StrokeCap.square;
 
@@ -112,20 +114,12 @@ class ShapePreviewPainter extends CustomPainter {
     // 2️⃣ DRAW GRID LINES (NORMAL)
     for (int i = 1; i < columns; i++) {
       final x = rect.left + cellW * i;
-      canvas.drawLine(
-        Offset(x, rect.top),
-        Offset(x, rect.bottom),
-        gridPaint,
-      );
+      canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), gridPaint);
     }
 
     for (int i = 1; i < rows; i++) {
       final y = rect.top + cellH * i;
-      canvas.drawLine(
-        Offset(rect.left, y),
-        Offset(rect.right, y),
-        gridPaint,
-      );
+      canvas.drawLine(Offset(rect.left, y), Offset(rect.right, y), gridPaint);
     }
 
     // 3️⃣ CLEAR SHAPE AREA

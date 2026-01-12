@@ -38,6 +38,17 @@ dependencies:
   flutter_colorpicker: ^1.1.0
   image_gallery_saver_plus: ^4.0.1
   permission_handler: ^12.0.1
+  flutter_staggered_grid_view: ^0.7.0
+  draggable_widget: ^2.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  adaptive_icon_background: "#ffffff"
+  adaptive_icon_foreground: "assets/icons/app_icon.png"
+
 
 dev_dependencies:
   flutter_test:
@@ -64,6 +75,9 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/fonts/
+    - assets/stickers/
+    - assets/icons/
+
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -82,53 +82,75 @@ class _RegularGridImageState extends State<RegularGridImage> {
 
             return InkWell(
               onTap: image == null ? () => pickImage(index) : null,
+              onDoubleTap: () => pickImage(index),
               child: ClipRect(
                 child: image == null
                     ? const _AddImagePlaceholder()
-                    : Stack(
-                  children: [
-                    Positioned.fill(
-                      child: InteractiveViewer(
-                        transformationController: controllers[index],
-                        minScale: 0.5,
-                        maxScale: 5.0,
-                        child: Transform.rotate(
-                          angle: rotationAngles[index],
-                          child: Image.file(
-                            image,
-                            fit: BoxFit.contain,
-                          ),
-                        ),
-                      ),
-                    ),
-                    if (widget.showControls)
-                      Positioned(
-                        bottom: 6,
-                        right: 6,
-                        child: InkWell(
-                          onTap: () {
-                            setState(() {
-                              rotationAngles[index] +=
-                                  90 * (3.1415926535 / 180);
-                            });
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.5),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.rotate_right,
-                              size: 18,
-                              color: Colors.white,
+                    : LayoutBuilder(
+                  builder: (context, constraints) {
+                    final boxW = constraints.maxWidth;
+                    final boxH = constraints.maxHeight;
+
+                    // ⭐ Big canvas (3x bigger)
+                    final bigW = boxW * 3;
+                    final bigH = boxH * 3;
+
+                    return Stack(
+                      children: [
+                        Positioned.fill(
+                          child: InteractiveViewer(
+                            transformationController: controllers[index],
+                            minScale: 1.0,   // ⭐ Prevent shrink
+                            maxScale: 5.0,
+                            boundaryMargin: const EdgeInsets.all(double.infinity),
+                            clipBehavior: Clip.none,
+
+                            child: Center(
+                              child: Transform.rotate(
+                                angle: rotationAngles[index],
+
+                                child: SizedBox(
+                                  width: bigW,
+                                  height: bigH,
+                                  child: FittedBox(
+                                    fit: BoxFit.cover,   // ⭐ FILL THE BOX (NO empty area)
+                                    child: Image.file(image),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                  ],
+
+                        // rotation button
+                        if (widget.showControls)
+                          Positioned(
+                            bottom: 6,
+                            right: 6,
+                            child: InkWell(
+                              onTap: () {
+                                setState(() {
+                                  rotationAngles[index] +=
+                                      90 * (3.1415926535 / 180);
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: Colors.black.withOpacity(0.5),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.rotate_right,
+                                    size: 18, color: Colors.white),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
-              ),
+              )
+
             );
           },
         );
