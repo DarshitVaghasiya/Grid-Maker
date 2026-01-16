@@ -175,7 +175,7 @@ class EditorColorPanel extends StatelessWidget {
   });
 
   static const List<Color> colors = [
-    Colors.black,
+   // Colors.black,
     Colors.white,
     Colors.red,
     Colors.pink,
@@ -228,7 +228,7 @@ class EditorColorPanel extends StatelessWidget {
           /// 🚫 NO COLOR
           if (index == 1) {
             return _iconItem(
-              icon: const Icon(Icons.block, size: 45),
+              icon: const Icon(Icons.block, size: 45,color: Colors.white,),
               onTap: () => onColorSelected(null),
               selected: selectedColor == null,
             );
@@ -252,7 +252,7 @@ class EditorColorPanel extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: Colors.white,
+         // color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: selected ? Colors.blue : Colors.transparent,
@@ -309,7 +309,7 @@ class EditorColorPanel extends StatelessWidget {
       height: 90,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
         boxShadow: [
           BoxShadow(

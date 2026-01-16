@@ -102,8 +102,8 @@ class _IrregularGridImageState extends State<IrregularGridImage> {
               // 🔁 Rotate Button
               if (widget.showControls)
                 Positioned(
-                  bottom: 6,
-                  right: 6,
+                  bottom: 15,
+                  right: 15,
                   child: InkWell(
                     onTap: () {
                       setState(() {

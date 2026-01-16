@@ -125,8 +125,8 @@ class _RegularGridImageState extends State<RegularGridImage> {
                         // rotation button
                         if (widget.showControls)
                           Positioned(
-                            bottom: 6,
-                            right: 6,
+                            bottom: 15,
+                            right: 15,
                             child: InkWell(
                               onTap: () {
                                 setState(() {

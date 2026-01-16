@@ -16,7 +16,7 @@ class EditorBorderPanel extends StatelessWidget {
       height: 90,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
         boxShadow: [
           BoxShadow(
@@ -26,24 +26,25 @@ class EditorBorderPanel extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Row(
         children: [
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              activeTrackColor: Colors.deepPurple,
-              inactiveTrackColor: Colors.deepPurple.withOpacity(0.3),
-              thumbColor: Colors.deepPurple,
-              overlayColor: Colors.deepPurple.withOpacity(0.15),
-              trackHeight: 4,
-            ),
+          Expanded(
             child: Slider(
+              activeColor: Colors.blue,
+              inactiveColor: Colors.blue.withOpacity(0.3),
               min: 0,
               max: 30,
               divisions: 30,
               value: borderWidth,
               label: borderWidth.toInt().toString(),
               onChanged: onChanged,
+            ),
+          ),
+          Text(
+            borderWidth.round().toString(),
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
             ),
           ),
         ],

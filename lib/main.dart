@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'Screens/home_page.dart';
 import 'Screens/select_grid_page.dart';
 
 void main() {
@@ -12,7 +13,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: SelectGridPage(),
+      theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: Colors.black),
+      home: HomePageScreen(),
     );
   }
 }

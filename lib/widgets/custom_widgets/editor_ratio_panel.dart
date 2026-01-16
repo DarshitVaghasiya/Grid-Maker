@@ -45,15 +45,8 @@ class EditorRatioPanel extends StatelessWidget {
       height: 90,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 20,
-            offset: const Offset(0, -6),
-            color: Colors.black.withOpacity(0.12),
-          ),
-        ],
       ),
       child: ListView(
         scrollDirection: Axis.horizontal,
@@ -116,7 +109,7 @@ class EditorRatioPanel extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: isSelected ? Colors.blue : Colors.black87,
+                color: isSelected ? Colors.blue : Colors.white,
               ),
             ),
           ],

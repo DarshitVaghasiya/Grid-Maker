@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:grid_maker/Models/grid_type.dart';
 import 'package:grid_maker/Models/sticker_model.dart';
 import 'package:grid_maker/Models/text_model.dart';
+import 'package:grid_maker/Screens/preview_page.dart';
 import 'package:grid_maker/widgets/custom_widgets/editor_border_panel.dart';
 import 'package:grid_maker/widgets/custom_widgets/editor_color_panel.dart';
 import 'package:grid_maker/widgets/custom_widgets/editor_grid_panel.dart';
@@ -44,7 +45,7 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
   EditorTab selectedTab = EditorTab.none;
   EditorRatio selectedRatio = EditorRatio.square;
   Color borderColor = Colors.grey;
-  double borderWidth = 2.0;
+  double borderWidth = 5.0;
   bool _showGridControls = true;
   double shapeRotation = 0.0;
   int regularImageCount = 0;
@@ -99,7 +100,7 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
     });
   }
 
-  Future<void> _saveToGallery() async {
+  Future<void> _goToPreviewPage() async {
     final totalSlots = selectedGrid.slots;
     int filledSlots = 0;
 
@@ -120,28 +121,30 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
 
     try {
       setState(() => _showGridControls = false);
-      await Future.delayed(const Duration(milliseconds: 300));
+
+      // 🔥 Ultra-fast, replaces 300ms delay
+      await WidgetsBinding.instance.endOfFrame;
 
       final boundary =
           _previewKey.currentContext?.findRenderObject()
               as RenderRepaintBoundary?;
+
       if (boundary == null) throw Exception("Capture boundary not found.");
 
       final ui.Image image = await boundary.toImage(pixelRatio: 3.5);
-      final ByteData? byteData = await image.toByteData(
-        format: ui.ImageByteFormat.png,
-      );
+
+      final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+
       if (byteData == null) throw Exception("Image conversion failed.");
 
-      final result = await ImageGallerySaverPlus.saveImage(
-        byteData.buffer.asUint8List(),
-        name: "grid_${DateTime.now().millisecondsSinceEpoch}",
-        quality: 100,
-      );
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
 
-      _showSnack(result['isSuccess'] == true ? "Image saved" : "Save failed ❌");
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => PreviewPage(imageBytes: pngBytes)),
+      );
     } catch (e) {
-      debugPrint("SAVE ERROR: $e");
+      debugPrint("CAPTURE ERROR: $e");
       _showSnack("Something went wrong ❌");
     } finally {
       if (mounted) setState(() => _showGridControls = true);
@@ -251,40 +254,29 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
-      backgroundColor: const Color(0xFFF4F5F9),
+      backgroundColor: Colors.black,
 
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: const Color(0xFFF4F5F9),
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        shadowColor: Colors.black.withOpacity(0.1),
-        surfaceTintColor: Colors.transparent,
-
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-        ),
-
         title: Text(
           "Grid Preview",
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            fontSize: 20,
-            color: Colors.grey.shade900,
-          ),
+          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
         ),
 
         actions: [
           Container(
-            margin: const EdgeInsets.only(right: 12, top: 4, bottom: 4),
+            margin: const EdgeInsets.only(right: 12),
             decoration: BoxDecoration(
-              color: Colors.blueAccent,
-              borderRadius: BorderRadius.circular(12),
+              color: Colors.blue,
+              borderRadius: BorderRadius.circular(10),
             ),
             child: IconButton(
               icon: const Icon(Icons.check, color: Colors.white),
-              onPressed: _saveToGallery,
+              onPressed: _goToPreviewPage,
             ),
           ),
         ],
@@ -308,23 +300,20 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
   /// The main preview area including the RepaintBoundary.
   Widget _buildPreviewContent() {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: RepaintBoundary(
-          key: _previewKey,
-          child: AspectRatio(
-            aspectRatio: aspectRatioValue(selectedRatio),
-            child: Container(
-              color: Colors.white,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Container(color: backgroundColor),
-                  ..._buildGridLayers(),
-                  ..._buildInteractiveItems(),
-                  if (_showDeleteZone) _buildDeleteZone(),
-                ],
-              ),
+      child: RepaintBoundary(
+        key: _previewKey,
+        child: AspectRatio(
+          aspectRatio: aspectRatioValue(selectedRatio),
+          child: Container(
+            color: Colors.white,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Container(color: backgroundColor),
+                ..._buildGridLayers(),
+                ..._buildInteractiveItems(),
+                if (_showDeleteZone) _buildDeleteZone(),
+              ],
             ),
           ),
         ),
@@ -338,8 +327,9 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
     final hasRegularLayout = selectedGrid.layout != null;
 
     return [
+      // 1️⃣ IMAGE LAYER (regular / irregular / shape-grid)
       if (isRegularGrid)
-        hasRegularLayout
+        (hasRegularLayout
             ? IrregularGridImage(
                 rects: selectedGrid.layout!.rects,
                 showControls: _showGridControls,
@@ -350,46 +340,63 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
                 columns: selectedGrid.columns!,
                 showControls: _showGridControls,
                 onImageCountChanged: _onRegularImageCountChanged,
-              ),
+              ))
+      else
+        RegularGridImage(
+          rows: selectedGrid.rows!,
+          columns: selectedGrid.columns!,
+          showControls: _showGridControls,
+          onImageCountChanged: _onRegularImageCountChanged,
+        ),
+
+      // 2️⃣ REGULAR GRID BORDER (ONLY if regular)
+      if (isRegularGrid)
+        IgnorePointer(
+          child: CustomPaint(
+            painter: RegularGridPainter(
+              rows: hasRegularLayout ? null : selectedGrid.rows,
+              columns: hasRegularLayout ? null : selectedGrid.columns,
+              rects: selectedGrid.layout?.rects,
+              color: borderColor,
+              strokeWidth: borderWidth,
+            ),
+          ),
+        ),
+
+      if (selectedGrid.kind == GridKind.shape)
+        RegularGridImage(
+          rows: selectedGrid.rows!,
+          columns: selectedGrid.columns!,
+          showControls: _showGridControls,
+          onImageCountChanged: _onRegularImageCountChanged,
+        ),
 
       IgnorePointer(
         child: CustomPaint(
-          painter: isRegularGrid
-              ? RegularGridPainter(
-                  rows: hasRegularLayout ? null : selectedGrid.rows,
-                  columns: hasRegularLayout ? null : selectedGrid.columns,
-                  rects: selectedGrid.layout?.rects,
-                  color: borderColor,
-                  strokeWidth: borderWidth,
-                )
-              : ShapeGridPainter(
-                  selectedGrid.rows!,
-                  selectedGrid.columns!,
-                  selectedGrid.shape!,
-                  color: borderColor,
-                  strokeWidth: borderWidth,
-                  padding: 20,
-                ),
+          size: Size.infinite,
+          painter: RegularGridPainter(
+            rows: hasRegularLayout ? null : selectedGrid.rows,
+            columns: hasRegularLayout ? null : selectedGrid.columns,
+            rects: selectedGrid.layout?.rects,
+            color: borderColor,
+            strokeWidth: borderWidth,
+          ),
         ),
       ),
 
-      if (selectedGrid.kind == GridKind.shape) ...[
-        if (selectedGrid.rows! * selectedGrid.columns! > 1)
-          RegularGridImage(
-            rows: selectedGrid.rows!,
-            columns: selectedGrid.columns!,
-            showControls: _showGridControls,
-            onImageCountChanged: _onRegularImageCountChanged,
-          ),
-
+      // 3️⃣ SHAPE IMAGE (ONLY for shape kind)
+      if (!isRegularGrid && selectedGrid.shape != null)
         _buildShapeImage(
           shape: selectedGrid.shape!,
           borderWidth: borderWidth,
           shapeImage: shapeImage,
         ),
 
+      // 4️⃣ SHAPE BORDER (ONLY for shape kind)
+      if (!isRegularGrid && selectedGrid.shape != null)
         IgnorePointer(
           child: CustomPaint(
+            size: Size.infinite,
             painter: ShapeBorderPainter(
               shape: selectedGrid.shape!,
               color: borderColor,
@@ -398,7 +405,6 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
             ),
           ),
         ),
-      ],
     ];
   }
 
@@ -640,7 +646,7 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
     return Center(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          const double shapePadding = 20;
+          const double shapePadding = 11;
 
           final imageSize = Size(
             constraints.maxWidth - (borderWidth * 2) - (shapePadding * 2),
@@ -657,7 +663,6 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
               child: shapeImage == null
                   ? GestureDetector(
                       onTap: _pickShapeImage,
-                      onDoubleTap: _pickShapeImage,
                       child: Container(
                         color: Colors.grey.shade200,
                         child: const Center(
@@ -672,10 +677,9 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
                   : GestureDetector(
                       behavior: HitTestBehavior.translucent,
                       onDoubleTap: _pickShapeImage, // ⭐ ALWAYS WORKS
-
                       child: Stack(
                         children: [
-                          Positioned.fill(
+                          Positioned(
                             child: InteractiveViewer(
                               transformationController: _shapeController,
                               minScale: 1.0,
@@ -699,31 +703,6 @@ class _GridPreviewPageState extends State<GridPreviewPage> {
                                       child: Image.file(shapeImage),
                                     ),
                                   ),
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // 🔁 Rotate Button (optional)
-                          Positioned(
-                            bottom: 8,
-                            right: 8,
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  shapeRotation += pi / 2;
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withOpacity(0.5),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.rotate_right,
-                                  color: Colors.white,
-                                  size: 20,
                                 ),
                               ),
                             ),

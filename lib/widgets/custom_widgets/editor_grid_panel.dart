@@ -53,14 +53,14 @@ class EditorGridPanel extends StatelessWidget {
                         rows: item.layout == null ? item.rows : null,
                         columns: item.layout == null ? item.columns : null,
                         rects: item.layout?.rects,
-                        color: Colors.blue,
+                        color: selected ? Colors.blue : Colors.white,
                         strokeWidth: selected ? 3.5 : 2,
                       )
                     : ShapePreviewPainter(
                         rows: item.rows!,
                         columns: item.columns!,
                         shape: item.shape!,
-                        color: Colors.blue,
+                        color: selected ? Colors.blue : Colors.white,
                         strokeWidth: selected ? 3.5 : 2,
                       ),
               ),
@@ -76,15 +76,8 @@ class EditorGridPanel extends StatelessWidget {
       height: 90,
       padding: const EdgeInsets.only(top: 12, bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 18,
-            offset: const Offset(0, -6),
-            color: Colors.black.withOpacity(0.1),
-          ),
-        ],
       ),
       child: child,
     );

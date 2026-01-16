@@ -40,10 +40,10 @@ final Map<String, double> shapeScale = {
   'star4': 0.6,
 
   // heart
-  'heart': 0.90,
-  'heart2': 0.8,
-  'heart3': 0.8,
-  'heart4': 0.8,
+  'heart': 0.85,
+  'heart2': 0.75,
+  'heart3': 0.75,
+  'heart4': 0.75,
 
   // polygon
   'polygon': 0.75,

@@ -51,7 +51,7 @@ class _EditorTextPanelState extends State<EditorTextPanel> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -66,7 +66,6 @@ class _EditorTextPanelState extends State<EditorTextPanel> {
       },
     );
   }
-
 
   @override
   void initState() {
@@ -182,6 +181,8 @@ class _EditorTextPanelState extends State<EditorTextPanel> {
         children: [
           Expanded(
             child: Slider(
+              activeColor: Colors.blue,
+              inactiveColor: Colors.blue.withOpacity(0.3),
               min: 10,
               max: 72,
               divisions: 72,
@@ -195,7 +196,10 @@ class _EditorTextPanelState extends State<EditorTextPanel> {
           ),
           Text(
             fontSize.round().toString(),
-            style: const TextStyle(fontWeight: FontWeight.w600),
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
           ),
         ],
       ),
@@ -248,7 +252,7 @@ class _EditorTextPanelState extends State<EditorTextPanel> {
     return GridView.builder(
       itemCount: stickers.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,   // 4 stickers per row
+        crossAxisCount: 4, // 4 stickers per row
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
       ),
@@ -270,15 +274,8 @@ class _EditorTextPanelState extends State<EditorTextPanel> {
       height: 90,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-        boxShadow: [
-          BoxShadow(
-            blurRadius: 20,
-            offset: const Offset(0, -6),
-            color: Colors.black.withOpacity(0.12),
-          ),
-        ],
       ),
       child: child,
     );
@@ -307,13 +304,16 @@ class _TextToolItem extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 24),
+            child: Icon(icon, size: 24, color: Colors.black),
           ),
           const SizedBox(height: 6),
-          Text(label, style: const TextStyle(fontSize: 12)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Colors.white),
+          ),
         ],
       ),
     );

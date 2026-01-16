@@ -24,21 +24,12 @@ class EditorTabBar extends StatelessWidget {
     return Container(
       height: 90,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 12,
-          ),
-        ],
-      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _TabItem(
             icon: Icons.grid_view_outlined,
-            label: "Grid",
+            label: "Layout",
             isSelected: selectedTab == EditorTab.grid,
             onTap: () => onTabChanged(EditorTab.grid),
           ),
@@ -87,7 +78,7 @@ class _TabItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = Colors.deepPurple.shade300;
+    final activeColor = Colors.blue.shade500;
 
     return InkWell(
       onTap: onTap,
@@ -107,7 +98,7 @@ class _TabItem extends StatelessWidget {
             Icon(
               icon,
               size: 26,
-              color: isSelected ? activeColor : Colors.grey.shade600,
+              color: isSelected ? activeColor : Colors.white,
             ),
             const SizedBox(height: 4),
             Text(
@@ -118,7 +109,7 @@ class _TabItem extends StatelessWidget {
                 isSelected ? FontWeight.w600 : FontWeight.w600,
                 color: isSelected
                     ? activeColor
-                    : Colors.grey.shade600,
+                    : Colors.white,
               ),
             ),
           ],
