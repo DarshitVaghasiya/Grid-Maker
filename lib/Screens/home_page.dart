@@ -115,7 +115,7 @@ class _HomePageScreenState extends State<HomePageScreen>
 
               /// Title
               Text(
-                "GridArt",
+                "Grid Maker",
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 34,

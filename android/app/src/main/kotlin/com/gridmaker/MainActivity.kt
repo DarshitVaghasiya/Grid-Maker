@@ -1,4 +1,4 @@
-package com.grid_maker.grid_maker
+package com.gridmaker
 
 import io.flutter.embedding.android.FlutterActivity
 
